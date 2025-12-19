@@ -35,11 +35,11 @@ export default function Footer() {
 
           {/* Coluna 3: Horários */}
           <div>
-            <h3 className="text-lg font-semibold text-white mb-4">Cultos</h3>
+            <h3 className="text-lg font-semibold text-white mb-4">Missas</h3>
             <ul className="space-y-2 text-sm text-slate-400">
-              <li><span className="text-white font-medium">Domingo:</span> 10h e 19h</li>
+              <li><span className="text-white font-medium">Domingo:</span> 10h30 e 19h</li>
               <li><span className="text-white font-medium">Quarta-feira:</span> 20h</li>
-              <li><span className="text-white font-medium">Sábado (Jovens):</span> 19h30</li>
+              <li><span className="text-white font-medium">Sábados</span> 19h</li>
             </ul>
           </div>
 
