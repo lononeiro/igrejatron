@@ -1,25 +1,41 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
-import { Church, Menu, X, Users, BookOpen, Bell, Home, User, LogOut } from "lucide-react";
+import { useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import {
+  Church,
+  Menu,
+  X,
+  Users,
+  BookOpen,
+  Bell,
+  Home,
+  User,
+  LogOut,
+} from 'lucide-react';
+
+type MobileLinkProps = {
+  href: string;
+  icon: React.ReactNode;
+  label: string;
+  onClick?: () => void;
+};
 
 export default function Header() {
   const router = useRouter();
-
   const [isOpen, setIsOpen] = useState(false);
-  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [dropdownOpen, setDropdownOpen] = useState(false);
 
-  useEffect(() => {
-    const token = localStorage.getItem('token');
-    setIsAuthenticated(!!token);
-  }, []);
+  const isAuthenticated =
+    typeof window !== 'undefined' && !!localStorage.getItem('token');
+
+  function toggleMenu() {
+    setIsOpen((prev) => !prev);
+  }
 
   function handleLogout() {
     localStorage.removeItem('token');
-    setIsAuthenticated(false);
-    setIsDropdownOpen(false);
     router.push('/login');
   }
 
@@ -28,61 +44,56 @@ export default function Header() {
       <header className="bg-white text-gray-800 shadow-sm border-b-2 border-[#d4af37] px-6 py-4 md:px-12 sticky top-0 z-50">
         <div className="max-w-7xl mx-auto flex justify-between items-center">
 
-          {/* BOTÃO HAMBÚRGUER */}
+          {/* BOTÃO MOBILE */}
           <button
-            onClick={() => setIsOpen(true)}
+            onClick={toggleMenu}
             className="md:hidden p-2 text-gray-600 hover:bg-gray-100 rounded-lg"
           >
             <Menu size={28} />
           </button>
 
           {/* LOGO */}
-          <div
-            onClick={() => router.push('/')}
-            className="flex items-center gap-3 cursor-pointer"
-          >
+          <Link href="/" className="flex items-center gap-3">
             <div className="bg-[#fcf8e8] p-2 rounded-lg border border-[#d4af37]/30">
               <Church className="text-[#d4af37]" size={26} />
             </div>
-            <div className="hidden sm:flex flex-col">
+            <div className="hidden sm:block">
               <h1 className="text-lg font-black uppercase">Portal da Fé</h1>
-              <span className="text-[10px] tracking-widest text-[#b8860b] font-bold">
+              <span className="text-[10px] tracking-widest text-[#b8860b]">
                 Comunidade Cristã
               </span>
             </div>
-          </div>
+          </Link>
 
-          {/* MENU DESKTOP */}
+          {/* NAV DESKTOP */}
           <nav className="hidden md:flex items-center gap-8">
-            <ul className="flex gap-8 text-xs font-bold uppercase tracking-widest text-gray-600">
-              <li><a href="/">Início</a></li>
-              <li><a href="/agenda">Funcionários</a></li>
-              <li><a href="/agenda">Catequese</a></li>
-              <li><a href="/agenda">Avisos</a></li>
+            <ul className="flex gap-8 text-xs font-bold uppercase text-gray-600">
+              <li><Link href="/">Início</Link></li>
+              <li><Link href="/agenda">Funcionários</Link></li>
+              <li><Link href="/agenda">Catequese</Link></li>
+              <li><Link href="/agenda">Avisos</Link></li>
             </ul>
 
-            {/* PERFIL (SÓ LOGADO) */}
             {isAuthenticated && (
               <div className="relative">
                 <button
-                  onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-                  className="border-2 border-[#d4af37] text-[#d4af37] px-5 py-2 rounded-full text-xs font-black uppercase hover:bg-[#d4af37] hover:text-white"
+                  onClick={() => setDropdownOpen((v) => !v)}
+                  className="border-2 border-[#d4af37] px-4 py-2 rounded-full text-xs font-bold text-[#d4af37] hover:bg-[#d4af37] hover:text-white"
                 >
                   Meu Perfil
                 </button>
 
-                {isDropdownOpen && (
-                  <div className="absolute right-0 mt-3 w-44 bg-white border rounded-xl shadow-lg overflow-hidden z-50">
-                    <button
-                      onClick={() => router.push('/perfil')}
-                      className="w-full flex items-center gap-2 px-4 py-3 text-sm hover:bg-gray-100"
+                {dropdownOpen && (
+                  <div className="absolute right-0 mt-2 w-40 bg-white border rounded-lg shadow-lg">
+                    <Link
+                      href="/perfil"
+                      className="flex items-center gap-2 px-4 py-3 hover:bg-gray-100 text-sm"
                     >
-                      <User size={16} /> Ver perfil
-                    </button>
-
+                      <User size={16} /> Perfil
+                    </Link>
                     <button
                       onClick={handleLogout}
-                      className="w-full flex items-center gap-2 px-4 py-3 text-sm text-red-600 hover:bg-red-50"
+                      className="w-full flex items-center gap-2 px-4 py-3 text-sm text-red-600 hover:bg-gray-100"
                     >
                       <LogOut size={16} /> Sair
                     </button>
@@ -95,39 +106,48 @@ export default function Header() {
       </header>
 
       {/* MENU MOBILE */}
-      <div className={`fixed inset-0 z-[60] ${isOpen ? 'block' : 'hidden'}`}>
-        <div className="absolute inset-0 bg-black/40" onClick={() => setIsOpen(false)} />
+      <div
+        className={`fixed inset-0 z-50 ${isOpen ? '' : 'pointer-events-none'}`}
+      >
+        <div
+          className="absolute inset-0 bg-black/40"
+          onClick={toggleMenu}
+        />
 
-        <aside className="relative w-72 bg-white h-full shadow-2xl border-r-4 border-[#d4af37]">
+        <aside
+          className={`absolute left-0 top-0 h-full w-72 bg-white shadow-lg transform transition-transform ${
+            isOpen ? 'translate-x-0' : '-translate-x-full'
+          }`}
+        >
           <div className="p-6 flex justify-between items-center border-b">
-            <span className="font-black uppercase text-sm">Menu</span>
-            <button onClick={() => setIsOpen(false)}>
+            <span className="font-bold">Menu</span>
+            <button onClick={toggleMenu}>
               <X />
             </button>
           </div>
 
           <nav className="p-6 flex flex-col gap-2">
-            <MobileLink href="/" label="Início" icon={<Home />} />
-            <MobileLink href="/agenda" label="Funcionários" icon={<Users />} />
-            <MobileLink href="/agenda" label="Catequese" icon={<BookOpen />} />
-            <MobileLink href="/agenda" label="Avisos" icon={<Bell />} />
+            <MobileLink href="/" icon={<Home size={20} />} label="Início" onClick={toggleMenu} />
+            <MobileLink href="/agenda" icon={<Users size={20} />} label="Funcionários" onClick={toggleMenu} />
+            <MobileLink href="/agenda" icon={<BookOpen size={20} />} label="Catequese" onClick={toggleMenu} />
+            <MobileLink href="/agenda" icon={<Bell size={20} />} label="Avisos" onClick={toggleMenu} />
 
             {isAuthenticated && (
-              <div className="mt-6 border-t pt-4">
-                <button
-                  onClick={() => router.push('/perfil')}
-                  className="w-full flex items-center gap-3 p-3 rounded-lg bg-[#d4af37] text-white font-bold"
+              <>
+                <Link
+                  href="/perfil"
+                  className="mt-6 flex items-center gap-3 p-4 bg-[#d4af37] text-white rounded-xl"
                 >
-                  <User size={18} /> Ver perfil
-                </button>
+                  <User size={20} /> Perfil
+                </Link>
 
                 <button
                   onClick={handleLogout}
-                  className="mt-3 w-full flex items-center gap-3 p-3 rounded-lg border border-red-500 text-red-600 font-bold"
+                  className="flex items-center gap-3 p-4 text-red-600"
                 >
-                  <LogOut size={18} /> Sair
+                  <LogOut size={20} /> Sair
                 </button>
-              </div>
+              </>
             )}
           </nav>
         </aside>
@@ -136,14 +156,15 @@ export default function Header() {
   );
 }
 
-function MobileLink({ href, icon, label }: any) {
+function MobileLink({ href, icon, label, onClick }: MobileLinkProps) {
   return (
-    <a
+    <Link
       href={href}
-      className="flex items-center gap-3 p-3 rounded-lg hover:bg-[#fcf8e8] font-bold text-gray-600"
+      onClick={onClick}
+      className="flex items-center gap-4 p-4 rounded-lg hover:bg-gray-100"
     >
-      <span className="text-[#d4af37]">{icon}</span>
+      {icon}
       {label}
-    </a>
+    </Link>
   );
 }
